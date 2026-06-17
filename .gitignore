@@ -1,0 +1,8 @@
+.env
+*.db
+*.h5
+*.pth
+__pycache__/
+venv/
+.conda/
+node_modules/

@@ -1,0 +1,1 @@
+{"Logistic Regression": {"accuracy": 99.2, "f1": 99.4, "roc_auc": 100.0}, "Random Forest": {"accuracy": 100.0, "f1": 100.0, "roc_auc": 100.0}, "XGBoost": {"accuracy": 99.8, "f1": 99.8, "roc_auc": 100.0}}

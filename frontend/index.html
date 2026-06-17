@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AI Customer Analytics Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0d13;--bg2:#11141d;--bg3:#181c28;--bg4:#1f2436;--border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.13);--text:#dde1f0;--text2:#7c849e;--text3:#454d62;--blue:#4f8ef7;--blue2:#3b6fd6;--blue-bg:rgba(79,142,247,.1);--purple:#8b5cf6;--green:#34d399;--amber:#fbbf24;--red:#f87171;--orange:#fb923c;--mono:'JetBrains Mono',monospace}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.logo{font-size:15px;font-weight:600;display:flex;align-items:center;gap:9px}
+.logo-icon{width:30px;height:30px;border-radius:8px;background:var(--blue-bg);border:1px solid rgba(79,142,247,.25);display:flex;align-items:center;justify-content:center;font-size:16px}
+.header-sub{font-size:12px;color:var(--text2);font-family:var(--mono)}
+.header-sep{width:1px;height:16px;background:var(--border2)}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border2);color:var(--text2);display:flex;align-items:center;gap:5px;font-family:var(--mono)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.dot.on{background:var(--green);animation:pulse 2s infinite}
+.dot.ai{background:var(--blue);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;display:flex;gap:2px;overflow-x:auto}
+.nb{padding:10px 16px;background:transparent;border:none;color:var(--text2);font-size:13px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;font-family:inherit}
+.nb:hover{color:var(--text)}.nb.active{color:var(--blue);border-bottom-color:var(--blue)}
+.content{flex:1;padding:24px;max-width:1400px;margin:0 auto;width:100%}
+.page{display:none}.page.active{display:block}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.kcard{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.klabel{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);margin-bottom:6px}
+.kval{font-size:24px;font-weight:700;font-family:var(--mono)}
+.ksub{font-size:11px;color:var(--text3);margin-top:3px}
+.crow{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;margin-bottom:20px}
+.ccard{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.ctitle{font-size:10px;font-weight:500;color:var(--text3);margin-bottom:14px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.07em}
+.cwrap{position:relative;height:220px}
+.twrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono)}
+td{padding:9px 14px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:12px;font-family:var(--mono)}
+.sec{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);margin-bottom:10px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:12px;color:var(--text2)}
+input[type=number],input[type=text],input[type=password],select,textarea{background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:7px;padding:8px 11px;font-size:13px;width:100%;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(79,142,247,.5)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--text);font-size:13px;cursor:pointer;transition:all .15s;font-family:inherit;font-weight:500}
+.btn:hover{background:var(--bg3)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{background:var(--blue2)}
+.btn.sm{padding:5px 12px;font-size:12px}
+.rbox{background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:16px 20px;margin-top:14px}
+.pbar-w{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin:8px 0}
+.pbar{height:100%;border-radius:4px;transition:width .7s ease}
+/* Chat */
+.chat-outer{display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;height:540px}
+.chat-top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.chat-top-l{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500}
+.ai-badge{font-size:10px;padding:2px 8px;border-radius:12px;background:var(--blue-bg);color:var(--blue);border:1px solid rgba(79,142,247,.25);font-family:var(--mono)}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:80%;padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.65;word-break:break-word}
+.msg.user{background:rgba(79,142,247,.15);border:1px solid rgba(79,142,247,.2);align-self:flex-end}
+.msg.bot{background:var(--bg3);border:1px solid var(--border);align-self:flex-start}
+.msg.bot strong{color:var(--blue)}
+.msg.bot code{background:rgba(255,255,255,.05);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:11px}
+.msg-meta{font-size:10px;color:var(--text3);margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sql-pill{font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(139,92,246,.15);color:var(--purple);border:1px solid rgba(139,92,246,.2);cursor:pointer;font-family:var(--mono)}
+.sql-block{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:11px;font-family:var(--mono);color:var(--text2);margin-top:6px;white-space:pre-wrap;display:none}
+.rtbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:11px}
+.rtbl th{background:var(--bg4);padding:4px 8px;color:var(--text3);font-family:var(--mono);text-align:left;border:1px solid var(--border)}
+.rtbl td{padding:4px 8px;border:1px solid var(--border);color:var(--text2)}
+.typing{display:flex;gap:4px;align-items:center;padding:6px 0}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.qq-wrap{padding:8px 16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:5px;flex-shrink:0}
+.qq{font-size:11px;padding:4px 10px;border-radius:16px;border:1px solid var(--border2);color:var(--text2);background:transparent;cursor:pointer;transition:all .15s;font-family:var(--mono)}
+.qq:hover{color:var(--blue);border-color:rgba(79,142,247,.4)}
+.cin{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border);flex-shrink:0}
+.cin textarea{flex:1;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:9px 13px;font-size:13px;font-family:inherit;resize:none;height:38px;line-height:1.4;transition:height .2s}
+.cin textarea:focus{outline:none;border-color:rgba(79,142,247,.5);height:80px}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-ov.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:24px;width:460px;max-width:90vw}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:4px}
+.modal p{font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6}
+.modal-ft{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-top:12px}
+.rcard{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;text-align:center}
+.rrank{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.rcat{font-size:12px;font-weight:500;color:var(--text);margin:5px 0;line-height:1.3}
+.rscore{font-size:11px;color:var(--blue);font-family:var(--mono)}
+.spin{width:14px;height:14px;border:2px solid var(--border2);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{display:flex;align-items:center;gap:8px;color:var(--text3);font-size:12px;font-family:var(--mono);padding:8px}
+@media(max-width:700px){.kgrid{grid-template-columns:repeat(2,1fr)}.crow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="logo-icon">📊</div>AI Customer Analytics</div>
+  <div class="header-sep"></div>
+  <div class="header-sub">Olist E-Commerce · Brazil · 2016–2018</div>
+  <div class="header-right">
+    <div class="pill"><div class="dot ai" id="aiDot"></div><span id="aiLbl">GPT-4o-mini</span></div>
+    <div class="pill"><div class="dot" id="srvDot"></div><span id="srvLbl">Connecting...</span></div>
+  </div>
+</header>
+<nav>
+  <button class="nb active" onclick="goPage(this,'overview')">📈 Overview</button>
+  <button class="nb" onclick="goPage(this,'segmentation')">👥 Segmentation</button>
+  <button class="nb" onclick="goPage(this,'churn')">⚠️ Churn</button>
+  <button class="nb" onclick="goPage(this,'products')">🛍️ Products</button>
+  <button class="nb" onclick="goPage(this,'recommend')">🎯 Recommender</button>
+  <button class="nb" onclick="goPage(this,'chatbot')">🤖 AI Chatbot</button>
+</nav>
+<div class="content">
+
+<!-- OVERVIEW -->
+<div class="page active" id="page-overview">
+  <div class="kgrid" id="kpiGrid"><div class="loading"><div class="spin"></div>Loading...</div></div>
+  <div class="crow">
+    <div class="ccard" style="grid-column:span 2"><div class="ctitle">Monthly Revenue Trend</div><div class="cwrap"><canvas id="cRevenue"></canvas></div></div>
+    <div class="ccard"><div class="ctitle">Payment Methods</div><div class="cwrap"><canvas id="cPayment"></canvas></div></div>
+    <div class="ccard"><div class="ctitle">Top 10 States — Revenue</div><div class="cwrap"><canvas id="cGeo"></canvas></div></div>
+  </div>
+</div>
+
+<!-- SEGMENTATION -->
+<div class="page" id="page-segmentation">
+  <div class="crow">
+    <div class="ccard"><div class="ctitle">Customer Segments</div><div class="cwrap"><canvas id="cSegPie"></canvas></div></div>
+    <div class="ccard"><div class="ctitle">Avg Monetary by Segment (R$)</div><div class="cwrap"><canvas id="cSegMon"></canvas></div></div>
+    <div class="ccard"><div class="ctitle">Avg Recency by Segment (days)</div><div class="cwrap"><canvas id="cSegRec"></canvas></div></div>
+  </div>
+  <div class="sec">RFM Customer Table</div>
+  <div class="twrap"><table><thead><tr><th>Customer</th><th>Recency</th><th>Frequency</th><th>Monetary</th><th>RFM Score</th><th>Segment</th><th>Churn</th></tr></thead><tbody id="rfmTbl"><tr><td colspan="7"><div class="loading"><div class="spin"></div>Loading...</div></td></tr></tbody></table></div>
+</div>
+
+<!-- CHURN -->
+<div class="page" id="page-churn">
+  <div class="crow">
+    <div class="ccard"><div class="ctitle">Model Comparison</div><div class="cwrap"><canvas id="cModel"></canvas></div></div>
+    <div class="ccard"><div class="ctitle">Feature Importance — Random Forest</div><div class="cwrap"><canvas id="cFeat"></canvas></div></div>
+    <div class="ccard"><div class="ctitle">Churn Rate by Segment (%)</div><div class="cwrap"><canvas id="cChurnSeg"></canvas></div></div>
+  </div>
+  <div class="sec">Predict Churn for a Customer</div>
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px">
+    <div class="fgrid">
+      <div class="fg"><label>Recency (days)</label><input type="number" id="iR" value="45" min="0"></div>
+      <div class="fg"><label>Frequency (orders)</label><input type="number" id="iF" value="3" min="1"></div>
+      <div class="fg"><label>Monetary (R$)</label><input type="number" id="iM" value="500" min="0"></div>
+      <div class="fg"><label>Model</label><select id="iMod"><option value="random_forest">Random Forest</option><option value="xgboost" id="xgbOpt">XGBoost</option></select></div>
+    </div>
+    <button class="btn primary" onclick="predictChurn()">⚡ Predict Churn</button>
+    <div id="churnRes" style="display:none"></div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<div class="page" id="page-products">
+  <div class="crow">
+    <div class="ccard" style="grid-column:span 2"><div class="ctitle">Top 10 Categories — Revenue</div><div class="cwrap" style="height:280px"><canvas id="cCat"></canvas></div></div>
+  </div>
+  <div class="sec">Category Table</div>
+  <div class="twrap"><table><thead><tr><th>#</th><th>Category</th><th>Orders</th><th>Revenue (R$)</th><th>Share</th></tr></thead><tbody id="catTbl"></tbody></table></div>
+</div>
+
+<!-- RECOMMENDER -->
+<div class="page" id="page-recommend">
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:18px">
+    <div class="sec">Collaborative Filtering — Category Recommender</div>
+    <div class="fgrid">
+      <div class="fg" style="grid-column:span 2"><label>Customer ID</label><select id="custSel"></select></div>
+      <div class="fg"><label>Top N</label><input type="number" id="topN" value="5" min="1" max="10"></div>
+    </div>
+    <button class="btn primary" onclick="getRecs()">🎯 Get Recommendations</button>
+  </div>
+  <div id="recRes" style="display:none">
+    <div class="sec" id="recTitle"></div>
+    <div class="rgrid" id="recGrid"></div>
+    <div style="margin-top:14px"><div class="sec">Already purchased</div><div id="alrDiv" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div></div>
+  </div>
+</div>
+
+<!-- CHATBOT -->
+<div class="page" id="page-chatbot">
+  <div class="chat-outer">
+    <div class="chat-top">
+      <div class="chat-top-l">🤖 AI Analytics Assistant <span class="ai-badge">GPT-4o-mini · Text-to-SQL + General</span></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn sm" onclick="clearChat()">🗑 Clear</button>
+        <button class="btn sm" onclick="openSettings()">⚙️ API Key</button>
+      </div>
+    </div>
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="msg bot">👋 Xin chào! Tôi là <strong>AI Analytics Assistant</strong> tích hợp <strong>GPT-4o-mini</strong>.<br><br>• 📊 <strong>Phân tích data Olist</strong> — viết SQL & giải thích kết quả thật<br>• 💬 <strong>Trả lời mọi câu hỏi</strong> — như ChatGPT (code, ML, kiến thức...)<br>• 🔍 <strong>Insight tự động</strong> từ 96k đơn hàng<br><br>Hỏi gì cũng được!</div>
+    </div>
+    <div class="qq-wrap">
+      <button class="qq" onclick="sendQ('Top 5 danh mục doanh thu cao nhất?')">Top categories</button>
+      <button class="qq" onclick="sendQ('Doanh thu theo tháng năm 2017?')">Revenue 2017</button>
+      <button class="qq" onclick="sendQ('State nào có nhiều đơn hàng nhất?')">Top states</button>
+      <button class="qq" onclick="sendQ('Phân tích churn rate và đề xuất giảm churn?')">Churn insight</button>
+      <button class="qq" onclick="sendQ('Review score trung bình theo payment type?')">Review by payment</button>
+      <button class="qq" onclick="sendQ('Giải thích XGBoost và khi nào nên dùng?')">XGBoost là gì?</button>
+      <button class="qq" onclick="sendQ('Viết code Python đọc CSV và vẽ biểu đồ doanh thu')">Python code</button>
+      <button class="qq" onclick="sendQ('Seller nào có doanh thu cao nhất?')">Top sellers</button>
+    </div>
+    <div class="cin">
+      <textarea id="chatInp" placeholder="Hỏi về data analytics hoặc bất cứ điều gì..." onkeydown="hKey(event)"></textarea>
+      <button class="btn primary" onclick="sendChat()" id="sendBtn">Gửi</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Modal -->
+<div class="modal-ov" id="settModal">
+  <div class="modal">
+    <h3>⚙️ OpenAI API Key</h3>
+    <p>Nhập API key để override key mặc định. Key chỉ lưu trong RAM server, reset khi restart.<br>Để trống và Lưu để dùng lại key mặc định đã cấu hình sẵn.</p>
+    <div class="fg"><label>API Key (sk-proj-...)</label><input type="password" id="keyInp" placeholder="sk-proj-..."></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:8px;font-family:var(--mono)" id="keyStatus"></div>
+    <div class="modal-ft">
+      <button class="btn" onclick="closeSett()">Huỷ</button>
+      <button class="btn primary" onclick="saveKey()">Lưu & Test</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+//  AI Customer Analytics — Frontend v4 (Complete Clean Rewrite)
+// ════════════════════════════════════════════════════════════════
+const API = 'http://localhost:8000';
+const PAL = ['#4f8ef7','#8b5cf6','#34d399','#fbbf24','#f87171',
+             '#fb923c','#06b6d4','#ec4899','#a3e635','#f472b6'];
+const SEG_COLORS = {
+  'At Risk':'#f87171','Churn Risk':'#f87171',
+  'Loyal':'#34d399','New':'#4f8ef7',
+  'Potential':'#fbbf24','VIP':'#a855f7'
+};
+let chatHistory = [];
+let pagesBuilt  = {};
+
+// Chart.js defaults
+Chart.defaults.color        = '#7c849e';
+Chart.defaults.borderColor  = 'rgba(255,255,255,0.07)';
+Chart.defaults.font.family  = "'Segoe UI', system-ui, sans-serif";
+
+// ── Navigation ──────────────────────────────────────────────────
+function goPage(el, id) {
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('page-' + id).classList.add('active');
+  if (!pagesBuilt[id]) { pagesBuilt[id] = true; buildPage(id); }
+}
+
+// ── Fetch with 5s timeout ───────────────────────────────────────
+async function apiFetch(path, opts) {
+  try {
+    const ctrl = new AbortController();
+    const tid  = setTimeout(() => ctrl.abort(), 5000);
+    const r    = await fetch(API + path, Object.assign({ signal: ctrl.signal }, opts || {}));
+    clearTimeout(tid);
+    return await r.json();
+  } catch (e) {
+    if (e.name !== 'AbortError') console.error('[API]', path, e.message);
+    return null;
+  }
+}
+
+// ── Health check ────────────────────────────────────────────────
+async function checkServer() {
+  const r  = await apiFetch('/health');
+  const sd = document.getElementById('srvDot');
+  const sl = document.getElementById('srvLbl');
+  const ad = document.getElementById('aiDot');
+  const al = document.getElementById('aiLbl');
+  if (r) {
+    sd.className = 'dot on'; sl.textContent = 'Server online';
+    if (r.openai_connected) {
+      ad.className = 'dot ai'; al.textContent = 'GPT-4o-mini ✓';
+    } else {
+      ad.className = 'dot';
+      const err = r.openai_error || '';
+      if (err.includes('401') || err.includes('Authentication'))
+        al.textContent = '❌ Key invalid';
+      else if (err.includes('quota') || err.includes('429'))
+        al.textContent = '⚠️ Quota limit';
+      else if (err.includes('connect') || err.includes('timeout'))
+        al.textContent = '🌐 No connection';
+      else
+        al.textContent = 'OpenAI offline';
+    }
+    if (r.xgboost_loaded === false) {
+      const opt = document.getElementById('xgbOpt');
+      if (opt) { opt.textContent = 'XGBoost (not installed)'; opt.disabled = true; }
+    }
+  } else {
+    sd.className = 'dot'; sl.textContent = 'Server offline';
+    ad.className = 'dot'; al.textContent = 'Server offline';
+  }
+}
+
+// ── Chart factory (simple, no deep-merge issues) ─────────────────
+function makeChart(canvasId, type, data, options) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return null;
+  if (canvas._chart) { canvas._chart.destroy(); }
+  const baseOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { font: { size: 11 }, color: '#7c849e' } } }
+  };
+  // Merge scales for non-pie charts
+  if (type !== 'doughnut' && type !== 'pie') {
+    baseOpts.scales = {
+      y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#7c849e' } },
+      x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#7c849e' } }
+    };
+  }
+  // Deep-merge options by simple property assignment
+  const finalOpts = Object.assign(baseOpts, options || {});
+  if (options && options.scales) {
+    finalOpts.scales = Object.assign(baseOpts.scales || {}, options.scales);
+    if (options.scales.y) finalOpts.scales.y = Object.assign(baseOpts.scales.y || {}, options.scales.y);
+    if (options.scales.x) finalOpts.scales.x = Object.assign(baseOpts.scales.x || {}, options.scales.x);
+    if (options.scales.y2) finalOpts.scales.y2 = options.scales.y2;
+  }
+  if (options && options.plugins) {
+    finalOpts.plugins = Object.assign(baseOpts.plugins, options.plugins);
+  }
+  canvas._chart = new Chart(canvas, { type: type, data: data, options: finalOpts });
+  return canvas._chart;
+}
+
+// ── Page Router ─────────────────────────────────────────────────
+async function buildPage(id) {
+  if (id === 'overview')     return buildOverview();
+  if (id === 'segmentation') return buildSegmentation();
+  if (id === 'churn')        return buildChurn();
+  if (id === 'products')     return buildProducts();
+  if (id === 'recommend')    return buildRecommend();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  OVERVIEW
+// ══════════════════════════════════════════════════════════════════
+async function buildOverview() {
+  const grid = document.getElementById('kpiGrid');
+  grid.innerHTML = '<div class="loading"><div class="spin"></div>Đang tải dữ liệu...</div>';
+
+  // Retry 3 times
+  let kpi, trend, pay, geo;
+  for (let i = 0; i < 3; i++) {
+    [kpi, trend, pay, geo] = await Promise.all([
+      apiFetch('/api/kpi'),
+      apiFetch('/api/revenue-trend'),
+      apiFetch('/api/payment-distribution'),
+      apiFetch('/api/geo-distribution?limit=10')
+    ]);
+    if (kpi) break;
+    grid.innerHTML = `<div class="loading"><div class="spin"></div>Kết nối server... (${i+1}/3)</div>`;
+    await new Promise(r => setTimeout(r, 2000));
+  }
+
+  if (!kpi) {
+    grid.innerHTML = `<div class="loading" style="color:var(--red);flex-direction:column;gap:8px;align-items:flex-start">
+      <div>❌ Không kết nối được server.</div>
+      <code style="font-size:11px;background:var(--bg4);padding:4px 8px;border-radius:4px">cd backend && uvicorn main:app --port 8000</code>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = `
+    <div class="kcard"><div class="klabel">Total Revenue</div>
+      <div class="kval" style="color:var(--green)">R$${(kpi.total_revenue/1e6).toFixed(2)}M</div>
+      <div class="ksub">${kpi.delivered_rate}% delivered</div></div>
+    <div class="kcard"><div class="klabel">Total Orders</div>
+      <div class="kval">${kpi.total_orders.toLocaleString()}</div>
+      <div class="ksub">Delivered only</div></div>
+    <div class="kcard"><div class="klabel">Unique Customers</div>
+      <div class="kval">${kpi.total_customers.toLocaleString()}</div>
+      <div class="ksub">Distinct buyers</div></div>
+    <div class="kcard"><div class="klabel">Avg Order Value</div>
+      <div class="kval" style="color:var(--blue)">R$${kpi.avg_order_value.toFixed(0)}</div>
+      <div class="ksub">Per order</div></div>
+    <div class="kcard"><div class="klabel">Avg Review Score</div>
+      <div class="kval" style="color:var(--amber)">⭐${kpi.avg_review_score}</div>
+      <div class="ksub">Out of 5.0</div></div>`;
+
+  // Revenue trend chart
+  if (trend && trend.length) {
+    makeChart('cRevenue', 'line',
+      { labels: trend.map(r => r.year_month),
+        datasets: [
+          { label:'Revenue (R$)', data: trend.map(r => r.revenue),
+            borderColor:'#4f8ef7', backgroundColor:'rgba(79,142,247,.1)',
+            fill:true, tension:.4, pointRadius:3 },
+          { label:'Orders', data: trend.map(r => r.orders),
+            borderColor:'#34d399', backgroundColor:'rgba(52,211,153,.06)',
+            fill:true, tension:.4, yAxisID:'y2', pointRadius:3 }
+        ] },
+      { interaction:{ mode:'index' },
+        scales:{ y:{}, y2:{ position:'right', grid:{ display:false } } } }
+    );
+  }
+
+  // Payment doughnut
+  if (pay && pay.length) {
+    makeChart('cPayment', 'doughnut',
+      { labels: pay.map(p => p.payment_type),
+        datasets: [{ data: pay.map(p => p.count), backgroundColor: PAL,
+                     borderWidth:0, hoverOffset:8 }] },
+      { plugins:{ legend:{ position:'bottom', labels:{ font:{ size:10 } } } } }
+    );
+  }
+
+  // Geo bar
+  if (geo && geo.length) {
+    makeChart('cGeo', 'bar',
+      { labels: geo.map(g => g.customer_state),
+        datasets: [{ label:'Revenue R$', data: geo.map(g => g.revenue),
+                     backgroundColor: PAL, borderRadius:4 }] },
+      { plugins:{ legend:{ display:false } } }
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  SEGMENTATION
+// ══════════════════════════════════════════════════════════════════
+async function buildSegmentation() {
+  const [segs, rfmData] = await Promise.all([
+    apiFetch('/api/segments'),
+    apiFetch('/api/rfm?limit=80')
+  ]);
+
+  if (segs && segs.length) {
+    const cols = segs.map(s => SEG_COLORS[s.segment] || '#888');
+
+    makeChart('cSegPie', 'doughnut',
+      { labels: segs.map(s => s.segment + ' (' + s.count.toLocaleString() + ')'),
+        datasets: [{ data: segs.map(s => s.count), backgroundColor: cols,
+                     borderWidth:0, hoverOffset:8 }] },
+      { plugins:{ legend:{ position:'bottom', labels:{ font:{ size:10 } } } } }
+    );
+
+    makeChart('cSegMon', 'bar',
+      { labels: segs.map(s => s.segment),
+        datasets: [{ label:'Avg Monetary R$', data: segs.map(s => s.avg_monetary),
+                     backgroundColor: cols, borderRadius:5 }] },
+      { plugins:{ legend:{ display:false } } }
+    );
+
+    makeChart('cSegRec', 'bar',
+      { labels: segs.map(s => s.segment),
+        datasets: [{ label:'Avg Recency (days)', data: segs.map(s => s.avg_recency),
+                     backgroundColor: cols, borderRadius:5 }] },
+      { plugins:{ legend:{ display:false } } }
+    );
+  }
+
+  if (rfmData && rfmData.data) {
+    document.getElementById('rfmTbl').innerHTML = rfmData.data.map(r => {
+      const sc = SEG_COLORS[r.segment] || '#888';
+      return `<tr>
+        <td style="font-family:var(--mono);font-size:11px;color:var(--text2)">${r.customer_unique_id.slice(0,14)}...</td>
+        <td>${r.recency}d</td>
+        <td>${r.frequency}</td>
+        <td>R$${parseFloat(r.monetary).toFixed(0)}</td>
+        <td><span style="font-family:var(--mono);color:var(--blue);font-weight:600">${r.RFM_score}</span></td>
+        <td><span class="badge" style="background:${sc}22;color:${sc}">${r.segment}</span></td>
+        <td><span class="badge" style="background:${r.churn?'rgba(248,113,113,.12)':'rgba(52,211,153,.12)'};color:${r.churn?'#f87171':'#34d399'}">${r.churn?'Churn':'Retain'}</span></td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  CHURN
+// ══════════════════════════════════════════════════════════════════
+async function buildChurn() {
+  const [mr, fi, cs] = await Promise.all([
+    apiFetch('/api/model-results'),
+    apiFetch('/api/feature-importance'),
+    apiFetch('/api/churn-by-segment')
+  ]);
+
+  // Model comparison
+  if (mr) {
+    const labels = Object.keys(mr);
+    makeChart('cModel', 'bar',
+      { labels: labels,
+        datasets: [
+          { label:'Accuracy', data: labels.map(k => mr[k].accuracy), backgroundColor:'#4f8ef7', borderRadius:4 },
+          { label:'F1',       data: labels.map(k => mr[k].f1),       backgroundColor:'#8b5cf6', borderRadius:4 },
+          { label:'ROC-AUC',  data: labels.map(k => mr[k].roc_auc),  backgroundColor:'#34d399', borderRadius:4 }
+        ] },
+      { plugins:{ legend:{ position:'bottom', labels:{ font:{ size:10 } } } },
+        scales:{ y:{ min:95, max:101, ticks:{ callback: v => v + '%' } } } }
+    );
+  }
+
+  // Feature importance
+  if (fi) {
+    const entries = Object.entries(fi).sort((a,b) => b[1]-a[1]);
+    makeChart('cFeat', 'bar',
+      { labels: entries.map(e => e[0]),
+        datasets: [{ data: entries.map(e => e[1]), backgroundColor: PAL, borderRadius:4 }] },
+      { indexAxis:'y', plugins:{ legend:{ display:false } },
+        scales:{ x:{ ticks:{ callback: v => (v*100).toFixed(0)+'%' } } } }
+    );
+  }
+
+  // Churn rate by segment — FIXED version
+  if (cs && cs.length) {
+    // Sort: highest churn first for clarity
+    const sorted = [...cs].sort((a,b) => b.churn_rate - a.churn_rate);
+    const barColors = sorted.map(s =>
+      s.churn_rate >= 80 ? '#f87171' :
+      s.churn_rate >= 40 ? '#fbbf24' :
+      s.churn_rate >  0  ? '#60a5fa' : '#34d399'
+    );
+    // Array labels = 2 lines per bar in Chart.js
+    const labels = sorted.map(s => [s.segment, '(' + s.count.toLocaleString() + ')']);
+
+    makeChart('cChurnSeg', 'bar',
+      { labels: labels,
+        datasets: [{
+          label: 'Churn Rate %',
+          data:  sorted.map(s => s.churn_rate),
+          backgroundColor: barColors,
+          borderRadius: 5,
+          minBarLength: 6
+        }] },
+      { plugins:{
+          legend:{ display:false },
+          tooltip:{ callbacks:{
+            title: items => sorted[items[0].dataIndex].segment,
+            label: ctx => [
+              'Churn Rate: ' + ctx.parsed.y + '%',
+              'Customers: ' + sorted[ctx.dataIndex].count.toLocaleString()
+            ]
+          }}
+        },
+        scales:{
+          y:{ min:0, max:110,
+              ticks:{ callback: v => v + '%', stepSize:20, color:'#7c849e' },
+              grid:{ color:'rgba(255,255,255,.05)' } },
+          x:{ grid:{ display:false },
+              ticks:{ font:{ size:10 }, maxRotation:0, color:'#7c849e' } }
+        }
+      }
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  CHURN PREDICTION
+// ══════════════════════════════════════════════════════════════════
+async function predictChurn() {
+  const recency   = parseFloat(document.getElementById('iR').value);
+  const frequency = parseFloat(document.getElementById('iF').value);
+  const monetary  = parseFloat(document.getElementById('iM').value);
+  const model     = document.getElementById('iMod').value;
+  const resEl     = document.getElementById('churnRes');
+
+  // Validate
+  if (isNaN(recency)||isNaN(frequency)||isNaN(monetary)||recency<0||frequency<1||monetary<0) {
+    resEl.style.display = 'block';
+    resEl.innerHTML = '<div class="rbox" style="border-color:var(--amber)">⚠️ Nhập giá trị hợp lệ: Recency ≥ 0, Frequency ≥ 1, Monetary ≥ 0</div>';
+    return;
+  }
+
+  resEl.style.display = 'block';
+  resEl.innerHTML = '<div class="rbox"><div class="loading"><div class="spin"></div>Đang dự đoán churn...</div></div>';
+
+  try {
+    const resp = await fetch(API + '/api/predict-churn', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recency, frequency, monetary, model }),
+      signal: AbortSignal.timeout(10000)
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json();
+      resEl.innerHTML = `<div class="rbox" style="border-color:var(--red)">❌ ${err.detail || 'Server error'}</div>`;
+      return;
+    }
+
+    const d   = await resp.json();
+    const pct = (d.churn_probability * 100).toFixed(1);
+    const bc  = d.risk_level === 'High' ? '#f87171' : d.risk_level === 'Medium' ? '#fbbf24' : '#34d399';
+    const verdict = d.churn_prediction ? 'Will Churn ⚠️' : 'Will Retain ✓';
+    const vColor  = d.churn_prediction ? '#f87171' : '#34d399';
+
+    // Feature summary
+    const feats = d.features_used || { recency, frequency, monetary };
+    const featRows = Object.entries(feats).map(([k, v]) =>
+      `<div style="background:var(--bg4);border-radius:5px;padding:5px 8px">
+        <div style="font-size:9px;color:var(--text3);font-family:var(--mono);text-transform:uppercase">${k}</div>
+        <div style="font-size:12px;font-weight:600;color:var(--text)">${typeof v==='number'?v.toLocaleString(undefined,{maximumFractionDigits:2}):v}</div>
+       </div>`
+    ).join('');
+
+    resEl.innerHTML = `
+      <div class="rbox">
+        <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em">
+          Prediction Result — ${d.model_used}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div>
+            <div style="color:${bc};font-size:18px;font-weight:700">Risk Level: ${d.risk_level}</div>
+            <div style="font-size:13px;margin-top:3px"><strong style="color:${vColor}">${verdict}</strong></div>
+          </div>
+          <div style="font-family:var(--mono);font-size:40px;font-weight:800;color:${bc};line-height:1">${pct}%</div>
+        </div>
+        <div class="pbar-w" style="height:10px;margin-bottom:4px">
+          <div class="pbar" style="width:${pct}%;background:linear-gradient(90deg,${bc}88,${bc})"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:12px;font-family:var(--mono)">
+          <span>0% Low</span><span>50% Medium</span><span>100% High</span>
+        </div>
+        <div style="font-size:10px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Input Features</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px">
+          ${featRows}
+        </div>
+      </div>`;
+  } catch(e) {
+    resEl.innerHTML = `<div class="rbox" style="border-color:var(--red)">
+      ${e.name==='AbortError'?'⏱ Timeout — kiểm tra server đang chạy.':'❌ Không kết nối được server. Chạy: <code>cd backend && uvicorn main:app --port 8000</code>'}
+    </div>`;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  PRODUCTS
+// ══════════════════════════════════════════════════════════════════
+async function buildProducts() {
+  const cats = await apiFetch('/api/top-categories?limit=10');
+  if (!cats) {
+    document.getElementById('catTbl').innerHTML =
+      '<tr><td colspan="5" style="color:var(--red);padding:12px">❌ Không tải được dữ liệu.</td></tr>';
+    return;
+  }
+  const totalRev = cats.reduce((a, c) => a + c.revenue, 0);
+  makeChart('cCat', 'bar',
+    { labels: cats.map(c => c.category),
+      datasets: [{ label:'Revenue R$', data: cats.map(c => c.revenue),
+                   backgroundColor: PAL, borderRadius:5 }] },
+    { indexAxis:'y', plugins:{ legend:{ display:false } } }
+  );
+  document.getElementById('catTbl').innerHTML = cats.map((c, i) => `
+    <tr>
+      <td><span style="color:var(--text3);font-family:var(--mono)">#${i+1}</span></td>
+      <td>${c.category}</td>
+      <td>${c.orders.toLocaleString()}</td>
+      <td>R$${parseFloat(c.revenue).toLocaleString(undefined,{minimumFractionDigits:0})}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="height:6px;width:${Math.round(c.revenue/totalRev*100)}px;background:var(--blue);border-radius:3px;min-width:2px"></div>
+          <span style="font-size:11px;color:var(--text3)">${(c.revenue/totalRev*100).toFixed(1)}%</span>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  RECOMMENDER
+// ══════════════════════════════════════════════════════════════════
+async function buildRecommend() {
+  const d = await apiFetch('/api/customers?limit=100');
+  const sel = document.getElementById('custSel');
+  if (!d || !d.customers) {
+    if (sel) sel.innerHTML = '<option>Server offline</option>';
+    return;
+  }
+  sel.innerHTML = d.customers.map(c =>
+    `<option value="${c}">${c.slice(0, 30)}...</option>`
+  ).join('');
+}
+
+async function getRecs() {
+  const cid = document.getElementById('custSel').value;
+  const n   = document.getElementById('topN').value;
+  const d   = await apiFetch('/api/recommend/' + cid + '?top_n=' + n);
+  if (!d || d.detail) { alert('Lỗi: ' + (d ? d.detail : 'Server offline')); return; }
+
+  document.getElementById('recRes').style.display   = 'block';
+  document.getElementById('recTitle').textContent   = 'Top ' + d.recommendations.length + ' recommendations for ' + cid.slice(0, 20) + '...';
+  document.getElementById('recGrid').innerHTML = d.recommendations.map((r, i) => `
+    <div class="rcard">
+      <div class="rrank">#${i+1}</div>
+      <div class="rcat">${r.category}</div>
+      <div class="rscore">score ${r.score.toFixed(3)}</div>
+    </div>`).join('');
+  const alrDiv = document.getElementById('alrDiv');
+  if (alrDiv) alrDiv.innerHTML = (d.already_purchased || []).map(c =>
+    `<span class="badge" style="background:rgba(52,211,153,.12);color:var(--green);padding:3px 10px">${c}</span>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  AI CHATBOT
+// ══════════════════════════════════════════════════════════════════
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chatInp');
+  const q   = inp.value.trim();
+  if (!q) return;
+  inp.value = ''; inp.style.height = '38px';
+
+  appendMsg(q, 'user');
+  const tid = 'typing-' + Date.now();
+  appendTyping(tid);
+  document.getElementById('sendBtn').disabled = true;
+
+  try {
+    const resp = await fetch(API + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q, history: chatHistory.slice(-10) }),
+      signal: AbortSignal.timeout(35000)
+    });
+    removeEl(tid);
+    if (!resp.ok) { appendMsg('❌ Server error: ' + resp.status, 'bot'); return; }
+    const d = await resp.json();
+    chatHistory.push({ role:'user', content:q });
+    chatHistory.push({ role:'assistant', content: d.answer });
+    appendBotMsg(d);
+  } catch(e) {
+    removeEl(tid);
+    appendMsg(
+      e.name === 'AbortError'
+        ? '⏱ Timeout (35s). GPT đang xử lý lâu, thử lại.'
+        : '❌ Không kết nối được server.',
+      'bot'
+    );
+  }
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function sendQuick(q) { document.getElementById('chatInp').value = q; sendChat(); }
+function clearChat() {
+  document.getElementById('chatMsgs').innerHTML =
+    '<div class="msg bot">Chat cleared. Hỏi gì đi! 😊</div>';
+  chatHistory = [];
+}
+
+function appendMsg(text, role) {
+  const box = document.getElementById('chatMsgs');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.innerHTML = renderMd(text);
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function appendTyping(id) {
+  const box = document.getElementById('chatMsgs');
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id = id;
+  div.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function appendBotMsg(d) {
+  const box = document.getElementById('chatMsgs');
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  let html = renderMd(d.answer || '');
+
+  if (d.sql_query) {
+    const sid = 'sql-' + Date.now();
+    html += `
+      <div class="msg-meta">
+        <span class="sql-pill" onclick="toggleSql('${sid}')">📋 SQL</span>
+        ${d.tokens_used ? '<span>' + d.tokens_used + ' tokens</span>' : ''}
+        <span style="color:var(--purple);font-size:10px">${d.mode || ''}</span>
+      </div>
+      <div class="sql-block" id="${sid}">${d.sql_query}</div>`;
+  }
+
+  if (d.sql_result && d.sql_result.rows && d.sql_result.rows.length > 0) {
+    const { columns: cols, rows, count } = d.sql_result;
+    let tbl = `<div style="overflow-x:auto;margin-top:8px">
+      <table class="rtbl"><thead><tr>${cols.map(c => '<th>' + c + '</th>').join('')}</tr></thead><tbody>`;
+    rows.slice(0, 8).forEach(row => {
+      tbl += '<tr>' + row.map(v => '<td>' + String(v).slice(0, 40) + '</td>').join('') + '</tr>';
+    });
+    tbl += '</tbody></table>';
+    if (count > 8) tbl += `<div style="font-size:10px;color:var(--text3);margin-top:3px;font-family:var(--mono)">Showing 8/${count} rows</div>`;
+    tbl += '</div>';
+    html += tbl;
+  }
+
+  div.innerHTML = html;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function toggleSql(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+function renderMd(t) {
+  if (!t) return '';
+  return t
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`(.*?)`/g, '<code>$1</code>')
+    .replace(/\n/g, '<br>');
+}
+
+function removeEl(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  SETTINGS MODAL
+// ══════════════════════════════════════════════════════════════════
+function openSettings() { document.getElementById('settModal').classList.add('open'); }
+function closeSett()     { document.getElementById('settModal').classList.remove('open'); }
+
+async function saveKey() {
+  const key = document.getElementById('keyInp').value.trim();
+  const ks  = document.getElementById('keyStatus');
+  ks.style.color = ''; ks.textContent = '⏳ Đang kiểm tra key với OpenAI...';
+  try {
+    const r = await fetch(API + '/api/config/apikey', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api_key: key }),
+      signal: AbortSignal.timeout(20000)
+    });
+    if (r.ok) {
+      ks.style.color = 'var(--green)';
+      ks.textContent = '✓ Kết nối thành công! GPT-4o-mini sẵn sàng.';
+      document.getElementById('aiDot').className = 'dot ai';
+      document.getElementById('aiLbl').textContent = 'GPT-4o-mini ✓';
+      setTimeout(() => { ks.style.color = ''; closeSett(); }, 1500);
+    } else {
+      const err = await r.json();
+      const msg = err.detail || JSON.stringify(err);
+      ks.style.color = 'var(--red)';
+      if (msg.includes('401') || msg.includes('Authentication'))
+        ks.textContent = '❌ Key không hợp lệ (401). Kiểm tra tại platform.openai.com';
+      else if (msg.includes('quota') || msg.includes('429'))
+        ks.textContent = '⚠️ Hết quota. Kiểm tra billing.';
+      else
+        ks.textContent = '❌ ' + msg;
+    }
+  } catch(e) {
+    ks.style.color = 'var(--red)';
+    ks.textContent = '❌ Timeout — đảm bảo backend đang chạy.';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════════
+checkServer();
+setInterval(checkServer, 30000);
+buildPage('overview');
+pagesBuilt['overview'] = true;
+</script>
+</html>
